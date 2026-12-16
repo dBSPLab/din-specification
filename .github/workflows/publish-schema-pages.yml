@@ -1,0 +1,69 @@
+name: Publish schemas to GitHub Pages
+
+# Builds one folder per release tag (v0.1 -> /0.1/) from the single copy of
+# options.schema.json stored in each tag, and publishes them on GitHub Pages.
+# Each folder also gets a generated HTML reference page (index.html).
+# Nothing is duplicated or generated in the repository.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # we need all tags
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install Markdown converter
+        run: pip install markdown
+
+      - name: Assemble site from tags
+        run: |
+          mkdir -p _site
+          {
+            echo '<!doctype html><meta charset="utf-8"><title>DIN specification schemas</title>'
+            echo '<h1>DIN specification schemas</h1><ul>'
+          } > _site/index.html
+          for tag in $(git tag --list 'v*' --sort=-version:refname); do
+            version="${tag#v}"
+            if git cat-file -e "${tag}:options.schema.json" 2>/dev/null; then
+              mkdir -p "_site/${version}"
+              git show "${tag}:options.schema.json" > "_site/${version}/options.schema.json"
+              python3 .github/scripts/generate_docs.py \
+                "_site/${version}/options.schema.json" "_site/${version}/index.html"
+              echo "<li>${version}: <a href=\"${version}/\">reference</a> &middot; <a href=\"${version}/options.schema.json\">schema</a></li>" >> _site/index.html
+              echo "Published ${tag} -> /${version}/"
+            else
+              echo "Skipping ${tag}: no options.schema.json"
+            fi
+          done
+          echo '</ul>' >> _site/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

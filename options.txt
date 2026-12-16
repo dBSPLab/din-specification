@@ -81,8 +81,8 @@ fixed_level
     Type: number
     Default: Implementation dependent
     Description:
-        The fixed level described by `mixing_method`. The value depends on the implementation. For instance, in Matlab, with
-        a calibrated system, this may be the level in dB SPL or the RMS as calculated in Matlab.
+        The fixed level referred to by `mixing_method`, i.e. for 'fixed_noise', the level of the noise.
+        The unit is implementation dependent (e.g. dB SPL on a calibrated system, or RMS as computed in Matlab).
     Related parameters: mixing_method
 
 step_size

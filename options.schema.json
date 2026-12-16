@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dbsplab.github.io/din-specification/0.1/options.schema.json",
+  "title": "DIN test options",
+  "description": "Common options for generic digit-in-noise (DIN) tests, across platforms, languages and implementations.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "0.1",
+      "description": "Read-only. Version of the options specification being followed, for automatic processing if the format changes in the future. Matches the version in this schema's $id and the release tag (v0.1)."
+    },
+    "lang": {
+      "type": "string",
+      "description": "Language of the test material, as an IETF language tag: ISO 639-1 lowercase 2-letter language code, optionally followed by a dash and an uppercase ISO 3166-1 alpha-2 region subtag (e.g. 'nl-NL', 'nl-BE').",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+      "examples": ["nl-NL", "nl-BE", "en"]
+    },
+    "name": {
+      "type": "string",
+      "description": "Label identifying a specific set of options, e.g. to refer to a paper the options emulate.",
+      "default": "default"
+    },
+    "material_source": {
+      "type": "string",
+      "description": "Where the material comes from. Mainly read-only, for interpreting results, but may also be used to select between sources of material."
+    },
+    "presentation_method": {
+      "type": "string",
+      "enum": ["diotic", "dichotic"],
+      "default": "diotic",
+      "description": "How sound is presented. 'diotic': mono on both ears. 'dichotic': antiphasic speech, noise in mono."
+    },
+    "starting_snr": {
+      "type": "number",
+      "description": "SNR (dB) at the beginning of the test."
+    },
+    "mixing_method": {
+      "type": "string",
+      "enum": ["fixed_speech", "fixed_noise", "fixed_level"],
+      "default": "fixed_noise",
+      "description": "How speech and noise are mixed. 'fixed_speech': speech level fixed. 'fixed_noise': noise level fixed. 'fixed_level': overall level after mixing fixed. Related: fixed_level."
+    },
+    "fixed_level": {
+      "type": "number",
+      "description": "The fixed level referred to by `mixing_method`, i.e. for 'fixed_noise', the level of the noise. The unit is implementation dependent (e.g. dB SPL on a calibrated system, or RMS as computed in Matlab). Related: mixing_method."
+    },
+    "step_size": {
+      "type": "number",
+      "default": 2,
+      "description": "Step size for the SNR, in dB. Related: initial_step_size."
+    },
+    "initial_step_size": {
+      "type": "number",
+      "default": 2,
+      "description": "Step size for the SNR, in dB, at the beginning of the experiment. Only used to increase the SNR if the response to the first trial is incorrect. Related: step_size, first_trial_repetition."
+    },
+    "max_snr": {
+      "type": "number",
+      "default": 12,
+      "description": "Maximal SNR in dB. The SNR cannot go above this value; the test may also stop after a number of trials above it. Related: min_snr, stop_after_snr_saturation."
+    },
+    "min_snr": {
+      "type": "number",
+      "default": -12,
+      "description": "Minimal SNR in dB. The SNR cannot go below this value; the test may also stop after a number of trials below it. Related: max_snr, stop_after_snr_saturation."
+    },
+    "stop_after_snr_saturation": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "const": "+Inf"
+        }
+      ],
+      "default": "+Inf",
+      "description": "Number of trials below `min_snr` or above `max_snr` tolerated before stopping the test. Two separate counters must be implemented (too low / too high). \"+Inf\" means no limit."
+    },
+    "first_trial_repetition": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the first trial is repeated until it is answered correctly. During this phase the step size is `initial_step_size`."
+    },
+    "din_score_average_over": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "default": 21,
+      "description": "Number of trials over which the DIN score is calculated."
+    },
+    "unordered_is_correct": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether an answer is correct if the digits are returned in the wrong order."
+    },
+    "number_of_trials": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 24,
+      "description": "Number of trials in the test, likely dependent on the available material (e.g. Dutch DIN lists have 24 trials). Must be >= `din_score_average_over`; this cross-field constraint cannot be expressed in standard JSON Schema and must be validated by the application."
+    }
+  },
+  "required": ["version", "lang", "material_source", "starting_snr", "fixed_level"],
+  "patternProperties": {
+    "^x-[a-zA-Z0-9_]+-[a-z0-9_]+$": {}
+  },
+  "additionalProperties": false
+}
