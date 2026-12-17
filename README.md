@@ -2,12 +2,12 @@ DIN test options and results specification
 ==========================================
 
 This repository contains specifications that are common to various implementations of the digit-in-noise test.
-Implementations, whichever their programming language is, should implement the test parameters specified in 'options.txt',
-and provide results in a format specified in 'results.txt'.
+Implementations, whichever their programming language is, should implement the test parameters specified in 'options.schema.json',
+and provide results in a format specified in 'results.schema.json'.
 
 While a storing format has been chosen for results (JSON), the options can be stored in any native format that is adequate for
-the language of the implementation. However, since the options are stored in the results structure, it needs to be converted
-to JSON at that point.
+the language of the implementation (e.g. YAML, or Matlab's struct arrays). If this is the case, you must use the same format for
+the results and the options.
 
 To comment on the specifications, use the [Issues](https://github.com/dbSPLab/din-specification/issues) feature.
 
