@@ -12,5 +12,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check required / default / version consistency
-        run: python3 .github/scripts/check_schema.py options.schema.json
+      - name: Check required / default / $id / $ref consistency
+        run: python3 .github/scripts/check_schema.py options.schema.json results.schema.json

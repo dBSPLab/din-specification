@@ -9,15 +9,15 @@ import sys
 
 
 def esc(text):
-    """Make text safe inside a Markdown table cell."""
-    return str(text).replace("|", "\\|").replace("\n", " ")
+    """Flatten text to a single line."""
+    return str(text).replace("\n", " ")
 
 
 def fmt_type(d):
     if "const" in d:
         return f"`{json.dumps(d['const'])}`"
     if "enum" in d:
-        return " \\| ".join(f"`{json.dumps(v)}`" for v in d["enum"])
+        return " | ".join(f"`{json.dumps(v)}`" for v in d["enum"])
     if "anyOf" in d:
         return " or ".join(fmt_type(s) for s in d["anyOf"])
     extras = []
@@ -77,13 +77,15 @@ def main():
 
     lines.append("## Options")
     lines.append("")
-    lines.append("| Option | Type / allowed values | Default | Required | Description |")
-    lines.append("|---|---|---|---|---|")
     for name, d in props.items():
-        req = "yes" if name in required else "no"
-        lines.append(
-            f"| `{name}` | {fmt_type(d)} | {fmt_default(d)} | {req} | {fmt_description(d)} |"
-        )
+        req = " *(required)*" if name in required else ""
+        lines.append(f"- **`{name}`**{req}")
+        lines.append(f"    - Type: {fmt_type(d)}")
+        if "default" in d:
+            lines.append(f"    - Default: {fmt_default(d)}")
+        desc = fmt_description(d)
+        if desc:
+            lines.append(f"    - {desc}")
     lines.append("")
 
     notes = []
@@ -132,7 +134,7 @@ def to_html(markdown_text, title):
     """
     import markdown  # imported here so the Markdown-only mode has no dependency
 
-    body = markdown.markdown(markdown_text, extensions=["tables"])
+    body = markdown.markdown(markdown_text)
     return (
         '<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'

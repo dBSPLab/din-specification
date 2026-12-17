@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dbsplab.github.io/din-specification/0.1/results.schema.json",
+  "title": "DIN test results",
+  "description": "Result files of generic digit-in-noise (DIN) tests: JSON objects saved in plain text, UTF-8 encoded. All listed fields are mandatory; additional fields may be added for specific implementations.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "0.1",
+      "description": "Read-only. Version of the results specification being followed, for automatic processing if the format changes in the future."
+    },
+    "options": {
+      "$ref": "options.schema.json",
+      "description": "A copy of the parameters (options) the test was run with."
+    },
+    "origin": {
+      "type": "string",
+      "description": "Description of the origin of the data: for online experiments, \"web\" followed by the experiment id; for local implementations, the name of the running environment followed by the experiment id.",
+      "examples": [
+        "web: dbsplab.fun/2020-05-25-vodi-lexrev-tk-2.0",
+        "matlab: PICKA-XL/tk-st_ger0.1"
+      ]
+    },
+    "participant": {
+      "type": "object",
+      "description": "Information about the participant.",
+      "properties": {
+        "age": {
+          "type": "number",
+          "description": "Age in decimal years."
+        },
+        "sex": {
+          "type": "string",
+          "description": "Free text entry."
+        },
+        "id": {
+          "type": "string",
+          "description": "Identification token of the participant."
+        }
+      },
+      "required": ["id"]
+    },
+    "trials": {
+      "type": "array",
+      "description": "The trials of the test, in order of presentation.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "digits_presented": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "The presented digits."
+          },
+          "digits_answered": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                { "type": "integer" },
+                { "const": "X" }
+              ]
+            },
+            "description": "The digits given as the answer. Use 'X' (uppercase) for unknown answers.",
+            "examples": [
+              [ 1, 2, 4 ],
+              [ 1, "X", 4]
+            ]
+          },
+          "snr": {
+            "type": "number",
+            "description": "SNR value for the trial."
+          },
+          "next_snr": {
+            "type": "number",
+            "description": "SNR value calculated for the next trial."
+          },
+          "timestamp": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}(\\.\\d+)?( ?(Z|UTC|[+-]\\d{2}(:?\\d{2})?))?$",
+            "description": "Date-time in MySQL format \"YYYY-MM-DD hh:mm:ss\". For local experiments this can be local time. For online experiments it is recommended to use UTC or to append a time zone specification.",
+            "examples": ["2021-12-21 10:56:03", "2021-12-21 09:56:03 UTC", "2021-12-21 10:56:03+01:00"]
+          },
+          "correct": {
+            "enum": [0, 1],
+            "description": "1 if the answer is correct, 0 if it is not."
+          },
+          "sound_index": {
+            "type": "integer",
+            "description": "Index of the presented sound in the list."
+          },
+          "sound_file": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "array", "items": { "type": "string" } }
+            ],
+            "description": "File name of the sound that was played. If the digit triplet is assembled from individual files, an array of file names."
+          }
+        },
+        "required": [
+          "digits_presented",
+          "digits_answered",
+          "snr",
+          "next_snr",
+          "timestamp",
+          "correct"
+        ]
+      }
+    },
+    "list_id": {
+      "type": ["string", "integer"],
+      "description": "Identifier that allows locating the list used for the sequence of digit triplets: an integer index, the name of the list, or its path."
+    },
+    "din_score": {
+      "type": "number",
+      "description": "Final DIN score, i.e. the average of the last n SNR values."
+    },
+    "din_score_sd": {
+      "type": "number",
+      "description": "Standard deviation calculated on the same SNR values as `din_score`."
+    }
+  },
+  "required": [
+    "version",
+    "options",
+    "origin",
+    "trials",
+    "din_score",
+    "din_score_sd"
+  ]
+}
