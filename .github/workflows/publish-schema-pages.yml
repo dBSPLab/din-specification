@@ -1,8 +1,10 @@
 name: Publish schemas to GitHub Pages
 
 # Builds one folder per release tag (v0.1 -> /0.1/) from the single copy of
-# options.schema.json stored in each tag, and publishes them on GitHub Pages.
-# Each folder also gets a generated HTML reference page (index.html).
+# options.schema.json and results.schema.json stored in each tag, and
+# publishes them on GitHub Pages. Each schema also gets a generated HTML
+# reference page (options.html, results.html). The landing page lists every
+# version with its two schemas as sub-items.
 # Nothing is duplicated or generated in the repository.
 
 on:
@@ -41,20 +43,31 @@ jobs:
         run: |
           mkdir -p _site
           {
-            echo '<!doctype html><meta charset="utf-8"><title>DIN specification schemas</title>'
+            echo '<!doctype html><meta charset="utf-8">'
+            echo '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            echo '<title>DIN specification schemas</title>'
             echo '<h1>DIN specification schemas</h1><ul>'
           } > _site/index.html
           for tag in $(git tag --list 'v*' --sort=-version:refname); do
             version="${tag#v}"
-            if git cat-file -e "${tag}:options.schema.json" 2>/dev/null; then
-              mkdir -p "_site/${version}"
-              git show "${tag}:options.schema.json" > "_site/${version}/options.schema.json"
-              python3 .github/scripts/generate_docs.py \
-                "_site/${version}/options.schema.json" "_site/${version}/index.html"
-              echo "<li>${version}: <a href=\"${version}/\">reference</a> &middot; <a href=\"${version}/options.schema.json\">schema</a></li>" >> _site/index.html
+            items=""
+            for name in options results; do
+              file="${name}.schema.json"
+              if git cat-file -e "${tag}:${file}" 2>/dev/null; then
+                mkdir -p "_site/${version}"
+                git show "${tag}:${file}" > "_site/${version}/${file}"
+                python3 .github/scripts/generate_docs.py \
+                  "_site/${version}/${file}" "_site/${version}/${name}.html"
+                items="${items}<li>${name^}: <a href=\"${version}/${name}.html\">reference</a> &middot; <a href=\"${version}/${file}\">schema</a></li>"
+              else
+                echo "Note: ${tag} has no ${file}"
+              fi
+            done
+            if [ -n "${items}" ]; then
+              echo "<li>${version}<ul>${items}</ul></li>" >> _site/index.html
               echo "Published ${tag} -> /${version}/"
             else
-              echo "Skipping ${tag}: no options.schema.json"
+              echo "Skipping ${tag}: no schema files"
             fi
           done
           echo '</ul>' >> _site/index.html

@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Generate a Markdown reference from options.schema.json.
+"""Generate a reference page from one of the DIN schemas.
 
-Usage: python3 generate_docs.py options.schema.json [output.md]
-Writes to stdout when no output file is given. Standard library only.
+Usage: python3 generate_docs.py <schema.json> [output.md | output.html]
+
+Writes Markdown to stdout when no output file is given. An output name ending
+in .html produces a standalone page (needs the 'markdown' package).
+Nested objects (and objects inside arrays) are rendered as nested lists.
+A "$ref" to a sibling schema (X.schema.json) links to that schema's
+reference page (X.html), which is where the Pages workflow puts it.
 """
 import json
 import sys
@@ -13,7 +18,16 @@ def esc(text):
     return str(text).replace("\n", " ")
 
 
+def ref_link(ref):
+    """Markdown link to the reference page of a sibling schema."""
+    filename = ref.rsplit("/", 1)[-1]
+    stem = filename.removesuffix(".schema.json")
+    return f"[{stem.capitalize()}]({stem}.html) ([schema]({ref}))"
+
+
 def fmt_type(d):
+    if "$ref" in d:
+        return f"`object`, as defined by {ref_link(d['$ref'])}"
     if "const" in d:
         return f"`{json.dumps(d['const'])}`"
     if "enum" in d:
@@ -33,16 +47,21 @@ def fmt_type(d):
         extras.append(f"pattern `{esc(d['pattern'])}`")
     t = d.get("type", "any")
     if isinstance(t, list):
-        t = " or ".join(t)
-    out = f"`{t}`"
+        out = " or ".join(f"`{x}`" for x in t)
+    else:
+        out = f"`{t}`"
+    if t == "array" and isinstance(d.get("items"), dict):
+        items = d["items"]
+        if items.get("type") == "object" and "properties" in items:
+            out += " of `object`"
+        else:
+            out += f" of {fmt_type(items)}"
     if extras:
         out += " (" + ", ".join(extras) + ")"
     return out
 
 
 def fmt_default(d):
-    if "default" not in d:
-        return "—"
     return f"`{json.dumps(d['default'])}`"
 
 
@@ -54,6 +73,39 @@ def fmt_description(d):
     return text
 
 
+def nested(d):
+    """Return (label, subschema) when d has child fields to list, else None."""
+    if d.get("type") == "object" and "properties" in d:
+        return "Fields:", d
+    items = d.get("items")
+    if d.get("type") == "array" and isinstance(items, dict) and "properties" in items:
+        return "Each item has the fields:", items
+    return None
+
+
+def render_props(props, required, level=0):
+    """Render properties as a (nested) Markdown list."""
+    pad = " " * (4 * level)
+    lines = []
+    for name, d in props.items():
+        req = " *(required)*" if name in required else ""
+        lines.append(f"{pad}- **`{name}`**{req}")
+        lines.append(f"{pad}    - Type: {fmt_type(d)}")
+        if "default" in d:
+            lines.append(f"{pad}    - Default: {fmt_default(d)}")
+        desc = fmt_description(d)
+        if desc:
+            lines.append(f"{pad}    - {desc}")
+        child = nested(d)
+        if child:
+            label, sub = child
+            lines.append(f"{pad}    - {label}")
+            lines.extend(
+                render_props(sub["properties"], set(sub.get("required", [])), level + 2)
+            )
+    return lines
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -62,6 +114,7 @@ def main():
 
     props = schema.get("properties", {})
     required = set(schema.get("required", []))
+    is_options = schema.get("$id", "").endswith("options.schema.json")
     lines = []
 
     lines.append(f"# {schema.get('title', 'Schema')}")
@@ -75,25 +128,18 @@ def main():
         lines.append(f"- **JSON Schema dialect:** <{schema['$schema']}>")
     lines.append("")
 
-    lines.append("## Options")
+    lines.append("## Options" if is_options else "## Fields")
     lines.append("")
-    for name, d in props.items():
-        req = " *(required)*" if name in required else ""
-        lines.append(f"- **`{name}`**{req}")
-        lines.append(f"    - Type: {fmt_type(d)}")
-        if "default" in d:
-            lines.append(f"    - Default: {fmt_default(d)}")
-        desc = fmt_description(d)
-        if desc:
-            lines.append(f"    - {desc}")
+    lines.extend(render_props(props, required))
     lines.append("")
 
     notes = []
-    if schema.get("patternProperties"):
-        for pattern in schema["patternProperties"]:
-            notes.append(f"Additional options whose names match `{pattern}` are allowed (extensions).")
+    for pattern in schema.get("patternProperties", {}):
+        notes.append(f"Additional options whose names match `{pattern}` are allowed (extensions).")
     if schema.get("additionalProperties") is False:
         notes.append("Any other option name is rejected.")
+    elif not schema.get("patternProperties"):
+        notes.append("Implementations may add further fields.")
     if notes:
         lines.append("## Notes")
         lines.append("")
@@ -116,12 +162,8 @@ def main():
 
 STYLE = """
 :root { color-scheme: light dark; }
-body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 72rem;
+body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 60rem;
        margin: 0 auto; padding: 1rem; }
-table { border-collapse: collapse; width: 100%; }
-th, td { border: 1px solid #8884; padding: .4rem .6rem; text-align: left;
-         vertical-align: top; }
-th { background: #8882; }
 code { background: #8882; padding: .1em .3em; border-radius: 3px;
        overflow-wrap: anywhere; }
 """
@@ -138,7 +180,9 @@ def to_html(markdown_text, title):
     return (
         '<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>{title}</title>\n<style>{STYLE}</style>\n<body>\n{body}\n</body>\n</html>\n"
+        f"<title>{title}</title>\n<style>{STYLE}</style>\n<body>\n"
+        '<p><a href="../">&larr; All versions</a></p>\n'
+        f"{body}\n</body>\n</html>\n"
     )
 
 
