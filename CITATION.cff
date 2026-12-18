@@ -42,5 +42,16 @@ keywords:
   - hearing test
   - JSON Schema
   - specification
+references:
+  - authors:
+      - family-names: Türüdü
+        given-names: Soner
+    doi: 10.33612/diss.1603136576
+    title: "Assessing speech recognition abilities with different digits-in-noise implementations on various platforms and populations: Variations of the digits-in-noise test"
+    thesis-type: "PhD thesis"
+    type: generic
+    year: 2026
+    institution: "University of Groningen"
+    location: "Groningen, Netherlands"
 # Add after the first release, once Zenodo has issued the DOI:
 # doi: 10.5281/zenodo.XXXXXXX
