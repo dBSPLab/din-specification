@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this specification, please cite it using the metadata below."
+title: "DIN specification: options and results of the digit-in-noise test"
+abstract: >-
+  Open specifications of the options and of the result files for generic
+  digit-in-noise (DIN) tests, across platforms, languages and implementations,
+  provided as human-readable descriptions and as JSON Schemas.
+version: "0.1"
+date-released: 2026-12-18
+authors:
+  - family-names: "Türüdü"
+    given-names: "Soner"
+    email: "s.turudu@rug.nl"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    # affiliation: "..."
+  - family-names: "Gaudrain"
+    given-names: "Etienne"
+    email: "etienne.gaudrain@cnrs.fr"
+    orcid: "https://orcid.org/0000-0003-0490-0295"
+    affiliation: "Lyon Neuroscience Research Centre, CNRS UMR 5292, Inserm U1028, Université Lyon 1, France"
+  - family-names: "Koelewijn"
+    given-names: "Thomas"
+    email: "t.koelewijn@rug.nl"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    # affiliation: "..."
+  - family-names: "Araiza Illan"
+    given-names: "Gloria"
+    email: "g.araiza.illan@rug.nl"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    # affiliation: "..."
+repository-code: "https://github.com/dbSPLab/din-specification"
+url: "https://dbsplab.github.io/din-specification/"
+license: CC-BY-4.0
+keywords:
+  - digit-in-noise
+  - speech in noise
+  - hearing test
+  - JSON Schema
+  - specification
+# Add after the first release, once Zenodo has issued the DOI:
+# doi: 10.5281/zenodo.XXXXXXX
