@@ -14,13 +14,11 @@ To comment on the specifications, use the [Issues](https://github.com/dbSPLab/di
 Contributors
 ------------
 
-Etienne Gaudrain <etienne.gaudrain@cnrs.fr>
-
-Thomas Koelewijn <t.koelewijn@rug.nl>
-
-Soner Türüdü     <s.turudu@rug.nl>
-
-Gloria Araiza-Illan <g.a.araiza.illan@rug.nl>
+- Etienne Gaudrain
+- Thomas Koelewijn
+- Soner Türüdü
+- Gloria Araiza-Illan
+- Deniz Başkent
 
 License
 -------
