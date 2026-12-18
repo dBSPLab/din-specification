@@ -28,6 +28,11 @@ authors:
     email: "g.araiza.illan@rug.nl"
     # orcid: "https://orcid.org/0000-0000-0000-0000"
     # affiliation: "..."
+- family-names: "Bașkent"
+    given-names: "Deniz"
+    email: "d.baskent@rug.nl"
+    # orcid: "https://orcid.org/0000-0002-6560-1451"
+    # affiliation: "University Medical Center Groningen, University of Groningen, Netherlands"
 repository-code: "https://github.com/dbSPLab/din-specification"
 url: "https://dbsplab.github.io/din-specification/"
 license: CC-BY-4.0
