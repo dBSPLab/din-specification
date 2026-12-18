@@ -10,7 +10,7 @@
       "description": "Read-only. Version of the results specification being followed, for automatic processing if the format changes in the future."
     },
     "options": {
-      "$ref": "options.schema.json",
+      "$ref": "https://dbsplab.github.io/din-specification/0.1/options.schema.json",
       "description": "A copy of the parameters (options) the test was run with."
     },
     "origin": {
